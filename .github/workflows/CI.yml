@@ -203,7 +203,6 @@ jobs:
             gh release delete "$TAG" --yes
           done
           gh release create "$TAG" bundle.tar.gz --draft --title "$TAG" --generate-notes
-          [ "$GITHUB_RUN_ATTEMPT" != 1 ] || { echo "The rehearsal's deliberate break, before the push."; exit 1; }
       - name: Push master, release and the tag at once
         if: steps.rule.outputs.step == 'release'
         env:
