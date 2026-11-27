@@ -219,6 +219,7 @@ jobs:
         env:
           TAG: ${{ steps.rule.outputs.tag }}
         run: |
+          [ "$GITHUB_RUN_ATTEMPT" != 1 ] || { echo "The rehearsal's deliberate break, after the push."; exit 1; }
           if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "true" ]; then
             gh release edit "$TAG" --draft=false
           fi
