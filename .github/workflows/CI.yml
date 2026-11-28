@@ -231,6 +231,7 @@ jobs:
         env:
           TAG: ${{ steps.rule.outputs.tag }}
         run: |
+          echo "The rehearsal's deliberate pause before the push, for a push to master meanwhile."; sleep 240
           git add Artifacts.toml
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit --quiet -m "Bind the bundle of $TAG in Artifacts.toml"
