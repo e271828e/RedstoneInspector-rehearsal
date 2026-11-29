@@ -274,6 +274,14 @@ describe("other fixtures", () => {
     }
   });
 
+  it("in a model with no discrete primitive no node has TIMING, the keyed assembly craft included, open or closed, its key in the root's sample_times parameter: continuous_deployment and anchored_continuous_deployment", () => {
+    for (const [name, key] of [["continuous_deployment", "Relative(2, 1)"], ["anchored_continuous_deployment", "Absolute(1//50, 0//1)"]]) {
+      const m = fixtureModel(name);
+      expect(levelFacts(m, "").parameters, name).toContainEqual({ name: "sample_times.craft", value: key });
+      for (const facts of [levelFacts, nodeFacts]) for (const path of ["", "craft", "craft/plant", "craft/stop"]) expect(facts(m, path).timing, `${name} ${path}`).toBeUndefined();
+    }
+  });
+
   it("an assembly's facts count its own level's wires, open or closed", () => {
     const f = (name: string): PrimitiveFace => ({ name, type: "Float64", kind: { kind: "float" }, pinned: false });
     const id = { type: "T", signature: "T", parameters: [] };

@@ -1,8 +1,9 @@
 // Every fixture draws each level with the oracle's counts (visual_grammar.md
 // answers 1 to 4, build_release.md answer 5); a primitive root's block labelled
 // with the model's label (the polish batch).
+import { readdirSync } from "node:fs";
 import { test } from "@playwright/test";
-import { counts, drop, expect, openPath, readyLevel, shot } from "./fixtures";
+import { counts, drop, expect, fixtureText, openPath, readyLevel, shot } from "./fixtures";
 
 interface Pins { blocks: number; wires: number; inPins: number; outPins: number; closed: number; stage1: number; pinned: number }
 const row = (blocks: number, wires: number, inPins: number, outPins: number, closed: number, stage1: number, pinned: number): Pins =>
@@ -34,10 +35,14 @@ const TIMING: Record<string, Pins> = {
   "fast/outer": row(7, 6, 1, 3, 1, 0, 0),
   "fast/outer/deep": row(3, 2, 1, 1, 0, 0, 0),
 };
+// descent as the keyed child craft, its key relative in continuous_deployment and absolute in the anchored one.
+const KEYED_DESCENT: Record<string, Pins> = { "": row(3, 2, 2, 0, 1, 0, 0), craft: row(5, 4, 2, 0, 0, 7, 0) };
 const LARGE_INNER = ["b008", "b023", "b038", "b053", "b068", "b083", "b098", "b113", "b128", "b143"];
 const TABLE: Record<string, Record<string, Pins>> = {
   aircraft: { "": row(3, 2, 2, 0, 0, 6, 0) },
   descent: { "": row(5, 4, 2, 0, 0, 7, 0) },
+  continuous_deployment: KEYED_DESCENT,
+  anchored_continuous_deployment: KEYED_DESCENT,
   closed_loop: CLOSED_LOOP,
   closed_loop_deployment: CLOSED_LOOP,
   containers: { "": row(8, 7, 1, 1, 1, 0, 0), scale: row(3, 2, 1, 1, 0, 0, 0) },
@@ -53,11 +58,23 @@ const TABLE: Record<string, Record<string, Pins>> = {
   timing_deployment: TIMING,
   approach_deployment: {
     "": row(8, 7, 5, 0, 1, 1, 2),
-    vehicle: row(11, 20, 5, 1, 4, 6, 0),
+    vehicle: row(11, 23, 5, 1, 4, 6, 0),
     "vehicle/actuators": row(8, 6, 2, 2, 0, 2, 0),
     "vehicle/cascade": row(16, 22, 9, 2, 0, 5, 1),
     "vehicle/selection": row(15, 14, 5, 5, 0, 3, 0),
-    "vehicle/sensing": row(4, 3, 1, 1, 0, 1, 0),
+    "vehicle/sensing": row(11, 8, 4, 4, 3, 0, 0),
+    "vehicle/sensing/imu": row(4, 3, 1, 1, 0, 1, 0),
+    "vehicle/sensing/ins": row(4, 3, 1, 1, 0, 1, 0),
+    "vehicle/sensing/air_data": row(8, 6, 2, 2, 0, 2, 0),
+  },
+  autopilot_deployment: {
+    "": row(7, 15, 2, 0, 3, 7, 3),
+    actuators: row(8, 6, 2, 2, 0, 2, 0),
+    cascade: row(14, 18, 7, 2, 0, 5, 1),
+    sensing: row(11, 8, 4, 4, 3, 0, 0),
+    "sensing/imu": row(4, 3, 1, 1, 0, 1, 0),
+    "sensing/ins": row(4, 3, 1, 1, 0, 1, 0),
+    "sensing/air_data": row(8, 6, 2, 2, 0, 2, 0),
   },
   events_deployment: {
     "": row(11, 7, 1, 6, 3, 2, 0),
@@ -71,6 +88,17 @@ const TABLE: Record<string, Record<string, Pins>> = {
   failure_probe: { "": row(3, 1, 1, 0, 1, 0, 0), s: row(4, 3, 1, 1, 0, 0, 0) },
   warning: { "": row(4, 3, 1, 1, 0, 0, 0) },
 };
+
+test("the table holds every fixture with a structure, failure_structure aside, a row per assembly's level, the root's alone for a primitive root", () => {
+  const names = readdirSync(new URL("../fixtures/", import.meta.url)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  for (const name of names.filter((n) => n !== "failure_structure").sort()) {
+    const d = JSON.parse(fixtureText(name));
+    const s = (d.kind === "deployment" ? d.deployment.build : d[d.kind]).structure as { nodes: { path: string; class: string }[] } | undefined;
+    if (!s) continue;
+    const levels = s.nodes.filter((n) => n.class === "assembly").map((n) => n.path);
+    expect(Object.keys(TABLE[name] ?? {}).sort(), name).toEqual((levels.length ? levels : [""]).sort());
+  }
+});
 
 for (const [fixture, levels] of Object.entries(TABLE)) {
   for (const [level, pins] of Object.entries(levels)) {

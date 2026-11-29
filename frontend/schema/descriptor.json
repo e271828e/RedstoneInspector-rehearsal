@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://e271828e.github.io/Redstone.jl/stable/descriptor.json",
   "title": "Redstone descriptor",
-  "description": "The projection of a Build, a Deployment or a carrier exception, a failed build's or a service's, to data (spec §13.9, D-432, D-434, D-467, D-468). Version 1.0. The writer is `descriptor` in src/descriptor.jl; this file is the shape of record, strict about the writer's output: every object closes with additionalProperties false, and a field that does not apply is omitted, never null. The design record is RedstoneInspector.jl/design/descriptor_design.md. Until the first release the format stays at version 1.0 and changes freely, the schema requiring each section it gains (D-467). `name` is optional, a label for the model that a writer outside the core supplies; `descriptor` never writes it.",
+  "description": "The projection of a Build, a Deployment or a carrier exception, a failed build's or a service's, to data (spec §13.9, D-432, D-434, D-467, D-468, D-483). Version 1.0. The writer is `descriptor` in src/descriptor.jl; this file is the shape of record, strict about the writer's output: every object closes with additionalProperties false, and a field that does not apply is omitted, never null. The design record is RedstoneInspector.jl/design/descriptor_design.md. Until RedstoneInspector.jl's first release the format stays at version 1.0 and changes freely, the schema requiring each section it gains (D-467, D-483). `name` is optional, a label for the model that a writer outside the core supplies; `descriptor` never writes it.",
   "type": "object",
   "properties": {
     "format_version": { "$ref": "#/definitions/FormatVersion" },
@@ -44,7 +44,7 @@
       "additionalProperties": false
     },
     "DeploymentBody": {
-      "description": "The deployment's body, flat in the order of the Deployment's fields (D-467): the build body whole; the frame period, the base tick and the step bound `h_max`, resolved, each exact; the step floor `h_min`, present only when set; the algorithm; the four budgets; the schedule; and the deployment's own warnings, each a Diagnostic, an empty array when none. A client derives the hyperperiod and the steps per frame, and each schedule row's Δt as D times `dt_base`.",
+      "description": "The deployment's body, flat in the order of the Deployment's fields (D-467): the build body whole; the frame period, the base tick and the step bound `h_max`, resolved, each exact, the base tick present only when the deployment binds one (D-484); the step floor `h_min`, present only when set; the algorithm; the four budgets; the schedule; and the deployment's own warnings, each a Diagnostic, an empty array when none. A client derives the hyperperiod and the steps per frame, and each schedule row's Δt as D times `dt_base`.",
       "type": "object",
       "properties": {
         "build": { "$ref": "#/definitions/BuildBody" },
@@ -60,7 +60,7 @@
         "schedule": { "$ref": "#/definitions/ScheduleSection" },
         "warnings": { "type": "array", "items": { "$ref": "#/definitions/Diagnostic" } }
       },
-      "required": ["build", "dt_frame", "dt_base", "h_max", "algorithm", "firing_budget", "localization_tol",
+      "required": ["build", "dt_frame", "h_max", "algorithm", "firing_budget", "localization_tol",
                    "localization_budget", "attempt_budget", "schedule", "warnings"],
       "additionalProperties": false
     },
@@ -75,7 +75,7 @@
       "additionalProperties": false
     },
     "ScheduleSection": {
-      "description": "The Schedule's projection (D-467). `anchors` holds each anchor's counts in base ticks, `D` = dt/dt_base and `phi` = tau/dt_base, in the order of the structure's `anchors`; `rows` one row per discrete primitive in walk order; `scopes` one row per rate scope, in the order of the structure's `scopes`. A row carries no anchor, which its node's timing holds, no rate chain and no Δt.",
+      "description": "The Schedule's projection (D-467). `anchors` holds each anchor's counts in base ticks, `D` = dt/dt_base and `phi` = tau/dt_base, in the order of the structure's `anchors`; `rows` one row per discrete primitive in walk order; `scopes` one row per rate scope, in the order of the structure's `scopes`. A row carries no anchor, which its node's timing holds, no rate chain and no Δt. With `dt_base` absent, `anchors` and `rows` are empty, and a scope row's counts have no seconds.",
       "type": "object",
       "properties": {
         "anchors": { "type": "array", "items": { "$ref": "#/definitions/AnchorCounts" } },
@@ -140,7 +140,7 @@
       "additionalProperties": false
     },
     "Diagnostic": {
-      "description": "A diagnostic as its rendering plus the marks a drawing needs, never its payload (§13.9, D-434). `kind` is the diagnostic's type name, Appendix C's closed set; `severity` is `error` or `warning`; `path` is the component the diagnostic is attributed to, \"\" for the root; `message` is the text `showerror` renders, a UserCodeFraming's cause on its second line. The optional fields are written by the kinds whose payload holds the fact: `function` is the user method at fault for the probe-chain kinds (UserCodeFraming, ConformanceFailure, DeadStage, UndeclaredReturnField); `marks` holds the ports and wires the kind names beyond its path (UnconnectedInput's and TwoProducers' consumer port; WireTypeMismatch's and WalkingFaceAtFrozenEntry's consumer port and producer-to-consumer wire); `cycle` is AlgebraicCycle's cluster.",
+      "description": "A diagnostic as its rendering plus the marks a drawing needs, never its payload (§13.9, D-434). `kind` is the diagnostic's type name, Appendix C's closed set; `severity` is `error` or `warning`; `path` is the component the diagnostic is attributed to, \"\" for the root; `message` is the text `showerror` renders, a UserCodeFraming's cause on its second line. The optional fields are written by the kinds whose payload holds the fact: `function` is the user method at fault for the probe-chain kinds (UserCodeFraming, ConformanceFailure, DeadStage, UndeclaredReturnField, BundleFieldError); `marks` holds the ports and wires the kind names beyond its path (UnconnectedInput's and TwoProducers' consumer port; WireTypeMismatch's and WalkingFaceAtFrozenEntry's consumer port and producer-to-consumer wire); `cycle` is AlgebraicCycle's cluster.",
       "type": "object",
       "properties": {
         "kind": { "type": "string" },

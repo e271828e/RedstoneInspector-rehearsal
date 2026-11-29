@@ -7,8 +7,8 @@ import { fixtureJson, fixtureNames, schemaJson } from "./fixtures";
 
 const names = fixtureNames();
 
-it("finds the twenty-two fixtures", () => {
-  expect(names).toHaveLength(22);
+it("finds the twenty-five fixtures", () => {
+  expect(names).toHaveLength(25);
 });
 
 describe("ajv at default strictness", () => {
@@ -29,7 +29,7 @@ function structureIn(d: RedstoneDescriptor): StructureSection | undefined {
 
 describe("content assertions", () => {
   const withStructure = names.filter((n) => structureIn(fixtureJson(n) as RedstoneDescriptor));
-  it("finds twenty-one structures", () => expect(withStructure).toHaveLength(21));
+  it("finds twenty-four structures", () => expect(withStructure).toHaveLength(24));
 
   it.each(withStructure)("%s: endpoints resolve, types have rows, consumers are unique", (name) => {
     const s = structureIn(fixtureJson(name) as RedstoneDescriptor)!;

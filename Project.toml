@@ -1,7 +1,7 @@
 name = "RedstoneInspector"
 uuid = "45843df5-9334-4d9d-947e-db062adebde9"
 authors = ["Miguel Alonso <miguel883@gmail.com>"]
-version = "0.1.8"
+version = "0.1.9"
 
 [workspace]
 projects = ["test", "scripts"]
@@ -15,7 +15,7 @@ Preferences = "21216c6a-2e73-6563-6e65-726566657250"
 Redstone = "653472ee-a41b-4fb0-9ffa-a5db0d34d125"
 
 [sources]
-Redstone = {url = "https://github.com/e271828e/Redstone.jl", rev = "fcd3660618da4290696f49b0085831e50fc6cbba"}
+Redstone = {url = "https://github.com/e271828e/Redstone.jl", rev = "ecae8cb9a9860028223a9c3827692d7bbd738e19"}
 
 [compat]
 HTTP = "2"

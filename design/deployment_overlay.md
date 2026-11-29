@@ -39,11 +39,19 @@ the user away): both stood open in the core's `pending.md`.*
    exact seconds and the chart over the joint period. One printed thing
    stays out: the build's activation list, which is the state of a cache.
    The rule replaces §13.9's sentence that version one carries "what a
-   client needs to draw and explain the component tree".
+   client needs to draw and explain the component tree". The rule binds
+   the descriptor. The page shows less than `show` in one case: where the
+   model has no discrete primitive, the timing tab holds no table and no
+   Base grid section, so no grid report, and the pane no timing (answers
+   9 and 10).
    *Amended 2026-11-23 (the record at the new pin, the user away): the
    clause named the hyperperiod and the steps per frame alone. The core's
    §13.9 now also names each row's exact seconds and the chart over the
-   joint period (its commit 121da1a).*
+   joint period (its commit 121da1a). Amended 2026-11-29 (the session on
+   a deployment with no base tick): the page had no case where it shows
+   less than `show`. Amended 2026-11-29 (the review of the pin bump to
+   the core's `ecae8cb`): the case named the tables and the pane alone,
+   where an anchor over continuous parts also gives a grid report.*
    *Why:* `initial_design.md` answer 5 already titles the content "the
    artifacts' facts plus instance context", and answer 9 has the page
    "turn what `show` prints today into something to navigate", so the
@@ -198,13 +206,17 @@ the user away): both stood open in the core's `pending.md`.*
    }
    ```
 
-   `h_max` is the resolved bound. `h_min` is present only when set. A
+   `h_max` is the resolved bound. `dt_base` is present only where the
+   deployment binds a base tick: the core leaves it out when no keyword
+   gave one and the structure has no anchor, and then nothing is
+   discrete (its D-484). `h_min` is present only when set. A
    proposing method requires one, and a fixed-step method may carry one
    that it does not use. The
    algorithm is the text its `show` prints and one flag, `proposes`, which
    decides whether the steps per frame are a count or a range. `warnings`
    holds the deployment's own, encoded as the build's are, an empty array
-   when there are none. The diagnostics tab lists them after the build's
+   when there are none, as it always is since the core's D-485 retired
+   the one kind that filled it. The diagnostics tab lists them after the build's
    warnings and under the same rules: each is a row, the tab's count
    includes it, the tree and the canvas mark its path, and a warning
    alone does not open the drawer. A message shows whole, however many
@@ -216,7 +228,11 @@ the user away): both stood open in the core's `pending.md`.*
    amends `workspace.md` answer 6. That a proposing method always
    carries `h_min` was unstated (the core's §9.2, D-460). Amended 2026-11-23 (the implementation, the user away):
    how a long message shows was unstated, and `timing_deployment`'s
-   `GridUtilization` has ten lines, the grid report among them.*
+   `GridUtilization` has ten lines, the grid report among them. Amended
+   2026-11-29 (the pin bump to the core's `ecae8cb`): `dt_base` was
+   always present, and `GridUtilization` filled `warnings` on a derived
+   base tick. The checks now show a deployment's own warning on an inline
+   copy of `timing_deployment` (answer 16).*
    *Why:* the two periods are the `Deployment`'s fields, where the
    `Schedule` holds neither. The frame positions the frame tops against
    the schedule, which the chart draws. The algorithm, the step bounds
@@ -244,7 +260,10 @@ the user away): both stood open in the core's `pending.md`.*
    order, and `scopes` follows the order of `structure.scopes`. The page
    joins a row to its node by path, and a scope's row to its
    `structure.scopes` row by path and key, so it relies on neither
-   order. A component's row has no `anchor`, which its node's `timing`
+   order. Where the deployment has no `dt_base`, `anchors` and `rows`
+   are empty, and a scope's row holds counts that have no seconds; the
+   page then shows no table (answer 9). A component's row has no
+   `anchor`, which its node's `timing`
    holds, no chain of `sample_times` links, which its node holds as
    `rates` (answer 10), and no float `Δt`. The page computes `Δt` as `D₀`
    times `dt_base` and `τ` as `Φ₀` times `dt_base`, each as an exact
@@ -268,7 +287,10 @@ the user away): both stood open in the core's `pending.md`.*
    did not say that it amends `descriptor_design.md` answer 4, whose
    note cites it. Amended 2026-11-24 (the pin bump to the core's
    `fcd3660`, the user away): the counts were written `Dₖ`, `Φₖ`, `D` and
-   `Φ` (the core's D-478). The section's keys are unchanged.*
+   `Φ` (the core's D-478). The section's keys are unchanged. Amended
+   2026-11-29 (the pin bump to the core's `ecae8cb`): the section always
+   had a base tick to count in. Under the core's D-484 a deployment with
+   no keyword and no anchor binds none.*
    *Why:* `descriptor_design.md` answer 2 has each section project one
    artifact, and §9.2 calls the `Schedule` the single source of truth for
    `Δt`. Binding is exact rational division, and a JavaScript number is
@@ -304,12 +326,13 @@ the user away): both stood open in the core's `pending.md`.*
    model with no
    anchors has an empty pool, no primes and no `admissible`. In the core,
    `show(::Structure)` derives the report and prints it under the anchor
-   table, and `Deployment` has no `grid` field. The refusal's message,
-   the derivation line and `GridUtilization` stay the deployment's and
-   keep the report in their payloads. So a build's page shows the report,
+   table, and `Deployment` has no `grid` field. The refusal's message
+   stays the deployment's and keeps the report in its payload. So a
+   build's page shows the report,
    a failure past the structure step shows it, and a deployment adds one
-   comparison, its `Δt_base` against the coarsest admissible one. The
-   comparison gives the two values, `Δt_base: 1/100 s, coarsest
+   comparison, its `Δt_base` against the coarsest admissible one. Where
+   the model has no discrete primitive the page shows neither (answer
+   9). The comparison gives the two values, `Δt_base: 1/100 s, coarsest
    admissible: 1/50 s`, equal or not.
    *Amended 2026-11-21 (the core's D-467, commit 1537538): the example
    counted the suppliers from 0. Amended 2026-11-23 (the record at the
@@ -318,7 +341,14 @@ the user away): both stood open in the core's `pending.md`.*
    comparison no form, which the core's D-471 has since fixed in
    `show`. Amended 2026-11-24 (increment 10's look, 1.8): the comparison
    read as `show(::Deployment)` prints it, the coarsest value and the
-   whole number the base tick divides it by, which the two values give.*
+   whole number the base tick divides it by, which the two values give.
+   Amended 2026-11-29 (the pin bump to the core's `ecae8cb`): the
+   derivation line and `GridUtilization` kept the report in their
+   payloads beside the refusal. The core's D-484 drops the derivation's
+   line and its D-485 retires the advisory. Amended 2026-11-29 (the
+   review of the pin bump to the core's `ecae8cb`): the page showed the
+   report wherever the model has anchors, a model with nothing discrete
+   included.*
    *Why:* the report is a pure function of the anchors, and it answers
    which base ticks a model admits, which a user wants before choosing
    one. With the anchor index the page puts each factor beside the value
@@ -477,6 +507,14 @@ the user away): both stood open in the core's `pending.md`.*
    value on a deployment and in the palette's order on a build, where an
    `A₀` row's `Δt` is a symbol. This
    amends `workspace.md` answer 6.
+
+   Where the model has no discrete primitive, the tab holds no table and
+   no Base grid section. It reads "No discrete primitives.", under the
+   head list on a deployment and alone otherwise, without the build's
+   closing sentence. The head list omits `Δt_base` where the file holds
+   no `dt_base`. The core leaves it out when no keyword gave a base tick
+   and the structure has no anchor, which implies that nothing is
+   discrete (its D-484).
    *Amended 2026-11-23 (the record at the new pin, the user away): the
    answer gave the pool's alternatives and the prime attribution no
    place on the page. Whether a deployment shows one line on the
@@ -514,15 +552,40 @@ the user away): both stood open in the core's `pending.md`.*
    named its entries `Δt₂` and `τ₁`. The heads are now `show`'s, and the
    seconds pair takes no subscript (the core's D-478). Amended 2026-11-27
    (increment 10b's design session): the three event parameters were not
-   shown until 10b.*
+   shown until 10b. Amended 2026-11-29 (the session on a deployment with
+   no base tick, the core's D-484): a model with no discrete primitive
+   showed the anchors table with its lone `A₀` row, the scopes' table or
+   its note, and the components' note, and the head list always held
+   `Δt_base`. Under D-484 a deployment's file can lack `dt_base`, and
+   `show(::Deployment)` then prints `Δt_base` as a symbol on the `A₀` row
+   and a dash under a rate scope's `Δt` and `τ`. A draft of 2026-11-28
+   followed `show`, with a fixture of `descent` under a `Relative(2, 1)`
+   key to provoke the scope's row. The user asked why the rows print at
+   all, and ruled the paragraph above. The core's `pending.md` holds the
+   same question for `show(::Deployment)`'s block, which the page does
+   not wait on. Amended 2026-11-29 (the review of the pin bump to the
+   core's `ecae8cb`): the sentence named no table alone, where an
+   `Absolute` key over continuous parts also gives an anchor and a grid
+   report, which the tab hides too.*
    *Why:* the build's `2·Δt_base` and the deployment's `1/50 s` are one
    cell before and after binding, which is the relation the notation
    exists to show. The list sits beside what depends on it: `Δt_base` is
    in the caption, `Δt_frame` drives the chart's frame tops, and the
-   steps per frame read against the chart. *Rejected:* a separate table
+   steps per frame read against the chart. With no schedule row the loop
+   reads no base tick, and a rate scope frames only the discrete
+   components beneath it, so the tables of a model with no discrete
+   primitive say nothing of the run. The same rows are as idle in a
+   continuous-only build and in a continuous-only deployment with a
+   given `Δt_base`, so the tab keys on the discrete primitive and not on
+   the missing base tick. A key declared in such a model stays readable
+   in its assembly's `sample_times` parameter, in the pane.
+   *Rejected:* a separate table
    of schedule rows; a fifth drawer tab for the deployment, one more
    thing for the keyboard and the map; a section in the root's pane,
-   which changes with the open level.
+   which changes with the open level; for a model with nothing discrete,
+   the tables as `show` prints them, with a dash under a scope's seconds;
+   a scope's seconds as `2·Δt_base`, a symbol whose value never comes;
+   the tables hidden where `dt_base` is missing alone.
 
 10. **The pane's timing: a frames table.** A discrete primitive's timing
     is one small table, a row per frame of answer 3 with the same
@@ -564,7 +627,9 @@ the user away): both stood open in the core's `pending.md`.*
     has no line. An assembly that is a rate scope has the same section,
     as the open level and selected as a block, with the same table by the
     same derivation and no chain line, an assembly's node
-    carrying no `rates`. This amends `workspace.md` answer 4, and
+    carrying no `rates`. In a model with no discrete primitive no node
+    has the section, a keyed assembly included (answer 9). This amends
+    `workspace.md` answer 4, and
     `visual_grammar.md` answer 6, whose "the authored chain is not shown"
     now holds for color alone.
     *Amended 2026-11-23 (the record at the new pin, the user away): the
@@ -595,7 +660,12 @@ the user away): both stood open in the core's `pending.md`.*
     showed a rate scope's table, under the heading "Rate scopes".
     Amended 2026-11-24 (the pin bump to the core's `fcd3660`, the user
     away): the table's rows read `K` and `φ`, `m` and `c`, `D` and `Φ`
-    (the core's D-478). A core `Relative`'s fields were `K` and `φ`.*
+    (the core's D-478). A core `Relative`'s fields were `K` and `φ`.
+    Amended 2026-11-29 (the session on a deployment with no base tick):
+    a keyed assembly had the section whatever the model held. With no
+    base tick its seconds row has no value to print (the core's D-484),
+    and with nothing discrete beneath it the table says nothing of the
+    run, so the section follows answer 9's key.*
     *Why:* the seconds row holds everything the pane's sentence said, and
     the column heads give the words. The scope pair is what the author
     wrote, so it links the pane to the source, and it needs no change to
@@ -905,19 +975,23 @@ the user away): both stood open in the core's `pending.md`.*
     built:* that the 121 bare links all name exported bindings, and that
     the docs build's check covers `Redstone.Library`.
 
-16. **The fixtures: four more deployments, `descent` rebuilt, and one
+16. **The fixtures: eight more deployments, `descent` rebuilt, and one
     model for the cases that need the writer.** Since the pin bump the
     script builds `descent` itself, the plant with a `GroundContact` and
     a `StopRequest`, the core's examples having dropped it, and the tests
-    that read `descent.json` stay as they are. Three deployments of
-    models in hand join `closed_loop_deployment`:
+    that read `descent.json` stay as they are. Seven deployments join
+    `closed_loop_deployment`:
 
     | fixture | what it shows |
     |---|---|
-    | `closed_loop_deployment`, kept | ten rows on one `(D₀, Φ₀)`: one chart row with ten swatches; two root inputs pinned by tier |
-    | `library_deployment`, `Δt_frame = 1//100` | 13 rows on 4 distinct `(D₀, Φ₀)`, `(2, 1)` among them and `(2, 0)` from two triples; a grid report with two pool entries; a base tick finer than the coarsest admissible `1//50`; events |
+    | `closed_loop_deployment`, `Δt_frame = 1//100`, `Δt_base = 1//100` | ten rows on one `(D₀, Φ₀)`: one chart row with ten swatches; two root inputs pinned by tier |
+    | `library_deployment`, `Δt_frame = 1//100`, `Δt_base = 1//100` | 13 rows on 4 distinct `(D₀, Φ₀)`, `(2, 1)` among them and `(2, 0)` from two triples; a grid report with two pool entries; a base tick finer than the coarsest admissible `1//50`; events |
     | `rates_deployment`, `Δt_frame = 1//100`, `Δt_base = 1//200` | rate scopes on anchors alone: 3 rows, 3 scope rows and a hyperperiod of 40; a frame of two base ticks, so the frame tops are drawn |
-    | `approach_deployment`, `Δt_frame = 1//200` | the tutorial's model on two clocks, 11 rows on 11 anchors, and the examples' one event, `gear`'s `touchdown`, which 10b draws |
+    | `approach_deployment`, `Δt_frame = 1//200`, `Δt_base = 1//200` | the tutorial's model on the base grid alone, 17 rows on three periods under three rate scopes, and the examples' one event, `gear`'s `touchdown`, which 10b draws |
+    | `events_deployment`, `Δt_frame = 1//100`, `Δt_base = 1//100`, `firing_budget = 2`, `localization_tol = 2.5e-5`, `localization_budget = 16` | the events' cases: 7 events over 5 primitives, localized and not, two keyed members and one nested two deep, a primitive with three; the event parameters off their defaults |
+    | `autopilot_deployment`, `Δt_frame = 1//400`, `Δt_base = 1//200` | chapter 5's loop, the README's pictures: 14 rows on three periods under three rate scopes, three rates at `cascade`; two frames in one base tick |
+    | `continuous_deployment`, `Δt_frame = 1//100` | `descent` keyed as `craft` at `Relative(2, 1)`, with no `Δt_base`: no `dt_base`, no schedule row and one scope row over continuous parts, so the head list without `Δt_base`, the tab's one sentence and no pane's TIMING |
+    | `anchored_continuous_deployment`, `Δt_frame = 1//100` | `descent` keyed as `craft` at `Absolute(1//50)`, with no `Δt_base`: an anchor, a grid report and a derived `Δt_base` of `1//50` with nothing discrete, so the head list with `Δt_base` and the tab's one sentence, no anchors table and no Base grid section |
 
     A case no model shows is served in one of two ways. An inline copy,
     a committed deployment edited in the test, serves where the edit
@@ -943,11 +1017,45 @@ the user away): both stood open in the core's `pending.md`.*
       1 and subtracts a `Φₐ(s)` above 0.
 
     `timing` is committed as a build and as a deployment,
-    `timing_deployment`, at `Δt_frame = 1//100` and `Δt_base = :derive`.
-    The deployment adds an anchor with `Φ₀(a) = 1`, a frame of three base
-    ticks, a row that splits frames and the deployment's own warning, a
-    `GridUtilization`. The timeline past the threshold needs no file: a
+    `timing_deployment`, at `Δt_frame = 1//100` with no `Δt_base`, so
+    that the core derives `gcd(pool)`, `1//300`. The deployment adds an
+    anchor with `Φ₀(a) = 1`, a frame of three base ticks and a row that
+    splits frames. A deployment's own warning, which no core kind raises
+    since the core's D-485, is an inline copy's. The timeline past the threshold needs no file: a
     unit test passes a small threshold.
+
+    The third pin bump, to the core's D-484, adds two deployments and
+    keeps the others' files as they are:
+
+    - `continuous_deployment` is `descent` as the child `craft` of a
+      `Group` keyed `sample_times = (craft = Relative(2, 1),)`, its two
+      inputs wired to `craft/δe` and `craft/δt`, deployed at
+      `Δt_frame = 1//100` with no `Δt_base`. Its file has no `dt_base`,
+      no anchor and no schedule row, and one scope row, `craft` at
+      `(2, 1)`. Each primitive beneath the key takes its timing
+      `(0, 2, 1)` and one rate link, and the root's `sample_times`
+      parameter shows the key. So it shows the head list without
+      `Δt_base`, the tab's one sentence and no pane's TIMING, the rate
+      scope's included (answers 9 and 10). An inline copy that adds a
+      `dt_base` serves the continuous-only deployment with a given base
+      tick, one independent field: given `Δt_base = 1//100` the writer
+      writes the same file and that field.
+    - `anchored_continuous_deployment` is the same model under
+      `sample_times = (craft = Absolute(1//50),)`, deployed the same way.
+      It derives `Δt_base = 1//50`, and its file holds one anchor, a grid
+      report with `admissible` and one scope row, and no schedule row. So
+      the head list holds `Δt_base: 1/50 s` and the tab the one sentence,
+      with no anchors table and no Base grid section (answer 9).
+    - `library_deployment` and `approach_deployment` hold unanchored
+      discrete components, which D-484 refuses without the keyword. They
+      take `Δt_base = 1//100` and `Δt_base = 1//200`, the values the
+      frame gave them.
+    - `closed_loop_deployment` and `events_deployment` are anchored
+      throughout, and an absent keyword would derive `1//50` where the
+      frame gave `1//100`. They take `Δt_base = 1//100`.
+    - `timing_deployment` drops `Δt_base = :derive`, which retires, and
+      derives the same `1//300`. Its file loses the `GridUtilization`
+      warning (the core's D-485).
     *Amended 2026-11-23 (the record at the new pin, the user away): the
     two checks below came back (the pin bump's notes). `closed_loop`'s
     `h_ref` is pinned by tier, and `V_ref` too. A pool entry carries
@@ -964,7 +1072,40 @@ the user away): both stood open in the core's `pending.md`.*
     fixtures hold 390,350 bytes beside 988,119, where the cost accepted
     below estimates about 300 kB beside 870. Amended 2026-11-24 (the pin
     bump to the core's `fcd3660`, the user away): the counts were written
-    `(D, Φ)`, `mₛ`, `cₛ` and `Φₖ` (the core's D-478).*
+    `(D, Φ)`, `mₛ`, `cₛ` and `Φₖ` (the core's D-478). Amended 2026-11-28
+    (the pin bump to the core's `08c38aa`): `approach_deployment` showed
+    11 rows on 11 anchors, two clocks, before the tutorial's increment 1b
+    gave the example `Relative` rates. `autopilot_deployment` joined the
+    table by increment 11's C4, and `events_deployment`, added by
+    increment 10b, joined it then; the lead counted four deployments and
+    three joining `closed_loop_deployment`. Amended 2026-11-29 (the
+    session on a deployment with no base tick): the paragraph on the
+    third bump joined, ahead of the bump, which amends the table and
+    the paragraph on `timing_deployment`. Its figures are a probe's, the
+    seven deployments built with no `Δt_base` at the core's `78154ef7`.
+    The draft of 2026-11-28 had `descent` under a `Relative(2, 1)` key,
+    to provoke a scope's row that answer 9 no longer draws. Moving the
+    two anchored fixtures to `1//50` would rewrite their checks and show
+    nothing new, `autopilot_deployment` having two frames in one base
+    tick. Amended 2026-11-29 (the pin bump to the core's `ecae8cb`): the
+    table gave `closed_loop_deployment`, `library_deployment`,
+    `approach_deployment` and `events_deployment` no `Δt_base`, the
+    frame giving it, and had no `continuous_deployment` row. The lead
+    counted six deployments and five joining. `timing_deployment` was
+    deployed at `Δt_base = :derive`, which the core's D-484 retires, and
+    carried the deployment's own warning, a `GridUtilization`, which its
+    D-485 retires. The figures came back as the probe gave them. Amended
+    2026-11-29 (the review of the pin bump to the core's `ecae8cb`):
+    `continuous_deployment` was `descent` itself, and the checks on a
+    keyed assembly over continuous parts ran on inline copies of
+    `containers` with one hand-written scope row. The writer also gives the primitives beneath the key their
+    timing and a rate link, the parent's parameter the key and a
+    deployment's schedule the scope's counts, so the copies disagreed
+    with themselves, against the rule on inline copies above.
+    `anchored_continuous_deployment` did not exist, and no check pinned
+    the tab's hiding of the anchors and the grid report. The title
+    counted seven deployments, the lead six joining and the third bump
+    one.*
     *Why:* `descent` has three primitives and about twenty test files
     read it, where `approach` has 19 under a child `vehicle`, so the move
     would rewrite every assertion on a path or a count for nothing. Each

@@ -6,8 +6,8 @@ import { parseDescriptor } from "./loader";
 import { fixtureJson, fixtureModel } from "./fixtures";
 import { loadModel, type Model } from "./model";
 import {
-  anchorTable, anchorTitle, baseMultiple, CHART_PAD, CHART_PITCH, CHART_THRESHOLD, chainLine, chartFit, chartRows, coarsestLine, componentTable, dueTicks,
-  frameLines, frameTopX, framesTable, gridReport, headList, hyperperiod, hyperperiodLine, jointLine, jointPeriod, julia,
+  anchorTable, anchorTitle, baseMultiple, boundOf, CHART_PAD, CHART_PITCH, CHART_THRESHOLD, chainLine, chartFit, chartRows, coarsestLine, componentTable, dueTicks,
+  frameLines, frameTopX, framesTable, gridReport, hasDiscrete, headList, hyperperiod, hyperperiodLine, jointLine, jointPeriod, julia,
   lcmQ, legendText, q, sampleTimesKeyed, scopeFramesTable, scopeTable, seconds, stepsPerFrame, tickX, type DrawnFit,
 } from "./timing";
 
@@ -25,6 +25,9 @@ function gridReportLines(m: Model): string[] {
   if (!r) return [];
   return [...r.entries, ...(r.primes ? [r.primes] : []), ...r.attribution.map((a) => `${a.power}: ${a.suppliers.map((x) => x.text).join(", ")}`)];
 }
+/** descent keyed as `craft` at `Relative(2, 1)` and at `Absolute(1//50)`: a rate scope over continuous parts alone. */
+const cont = fixtureModel("continuous_deployment");
+const anchoredCont = fixtureModel("anchored_continuous_deployment");
 const timingDep = fixtureModel("timing_deployment");
 const libDep = fixtureModel("library_deployment");
 /** A deployment of `primitive` made discrete (an inline structure): one row at the root path, `D₀ = 1`, at the frame given. */
@@ -192,6 +195,49 @@ describe("the components and scopes tables (answers 3, 5 and 9)", () => {
   });
 });
 
+describe("the one key of the tab's tables and the pane's TIMING (answers 9 and 10)", () => {
+  it("is that the model has a discrete primitive: on a build, a deployment and a failure; not on descent, aircraft, failure_probe or a structureless failure", () => {
+    expect(["timing", "timing_deployment", "kinds", "failure_cycle", "descent", "aircraft", "failure_probe", "failure_structure"].map((f) => hasDiscrete(fixtureModel(f))))
+      .toEqual([true, true, true, true, false, false, false, false]);
+  });
+  it("is false over continuous parts keyed in sample_times, whose primitives carry the key's timing and a rate link: continuous_deployment's relative key, anchored_continuous_deployment's anchor", () => {
+    const primitives = (m: Model) => m.structure!.nodes.filter((n) => n.class === "primitive");
+    expect(primitives(cont).map((n) => [n.timing, n.rates.length])).toEqual(Array(3).fill([{ anchor: 0, D: 2, phi: 1 }, 1]));
+    expect(primitives(anchoredCont).map((n) => [n.timing, n.rates.length])).toEqual(Array(3).fill([{ anchor: 1, D: 1, phi: 0 }, 1]));
+    expect(anchoredCont.structure!.anchors).toHaveLength(1);
+    expect([hasDiscrete(cont), hasDiscrete(anchoredCont)]).toEqual([false, false]);
+  });
+});
+
+describe("a deployment with no base tick: continuous_deployment, descent keyed as craft at Relative(2, 1) and deployed with no Δt_base (the core's D-484)", () => {
+  it("reads the file without dt_base: no base tick, the frame and h_max exact, A₀ alone", () => {
+    expect(boundOf(cont)).toEqual({ base: undefined, frame: q(1, 100), hMax: q(1, 100), hMin: undefined, anchors: [{ D: 1, phi: 0 }] });
+  });
+  it("the head list omits Δt_base, one step per frame; no hyperperiod and no chart; the key false", () => {
+    expect(headList(cont)).toEqual([
+      [{ label: "Δt_frame", values: ["1/100 s"] }],
+      [{ label: "algorithm", values: ["RK4()"] }, { label: "h_max", values: ["1/100 s"] }],
+      [{ label: "steps per frame", values: ["1"], prose: true }],
+    ]);
+    expect([hyperperiod(cont), jointPeriod(cont), frameLines(cont), chartRows(cont)]).toEqual([undefined, undefined, undefined, []]);
+    expect(hasDiscrete(cont)).toBe(false);
+  });
+  it("a given base tick on it shows in the head list, and the key stays false (an inline copy with dt_base)", () => {
+    const given = edited("continuous_deployment", (d) => (d.deployment.dt_base = { num: 1, den: 100 }));
+    expect(boundOf(given)!.base).toEqual(q(1, 100));
+    expect(headList(given)![0]).toEqual([{ label: "Δt_frame", values: ["1/100 s"] }, { label: "Δt_base", values: ["1/100 s"] }]);
+    expect(hasDiscrete(given)).toBe(false);
+  });
+});
+
+describe("a derived base tick over continuous parts: anchored_continuous_deployment, descent keyed as craft at Absolute(1//50) with no Δt_base", () => {
+  it("reads the derived base tick and the anchor; the head list holds Δt_base 1/50 s; no hyperperiod and no chart", () => {
+    expect(boundOf(anchoredCont)).toMatchObject({ base: q(1, 50), frame: q(1, 100), anchors: [{ D: 1, phi: 0 }, { D: 1, phi: 0 }] });
+    expect(headList(anchoredCont)![0]).toEqual([{ label: "Δt_frame", values: ["1/100 s"] }, { label: "Δt_base", values: ["1/50 s"] }]);
+    expect([hyperperiod(anchoredCont), jointPeriod(anchoredCont), frameLines(anchoredCont), chartRows(anchoredCont)]).toEqual([undefined, undefined, undefined, []]);
+  });
+});
+
 describe("the head list and the steps per frame (answer 9)", () => {
   it("timing_deployment: three lines, no h_min and no attempt_budget, the splitting rows an item of their own", () => {
     expect(headList(timingDep)).toEqual([
@@ -249,15 +295,11 @@ describe("the head list and the steps per frame (answer 9)", () => {
 });
 
 describe("the hyperperiod and the joint period (answers 8 and 11)", () => {
-  it("is the lcm of the rows' D: 360, 10 and 40; none for a build or a deployment with no rows", () => {
+  it("is the lcm of the rows' D: 360, 10 and 40; none for a build", () => {
     expect(hyperperiod(timingDep)).toBe(360n);
     expect(hyperperiod(libDep)).toBe(10n);
     expect(hyperperiod(fixtureModel("rates_deployment"))).toBe(40n);
     expect(hyperperiod(fixtureModel("timing"))).toBeUndefined();
-    const empty = edited("closed_loop_deployment", (d) => (d.deployment.schedule.rows = []));
-    expect(hyperperiod(empty)).toBeUndefined();
-    expect(jointPeriod(empty)).toBeUndefined();
-    expect(chartRows(empty)).toEqual([]);
   });
   it("is exact past 2^53, for coprime periods", () => {
     const coprime = edited("closed_loop_deployment", (d) => {
@@ -279,6 +321,7 @@ describe("the frame lines and the chart's rows (answer 11)", () => {
     expect(frameLines(fixtureModel("rates_deployment"))).toEqual({ drawn: true });
     expect(frameLines(timingDep)).toEqual({ drawn: true });
     expect(frameLines(libDep)).toEqual({ drawn: false, framesPerTick: 1n, caption: "every base tick is a frame top: 1 frame in one base tick" });
+    expect(frameLines(fixtureModel("autopilot_deployment"))).toEqual({ drawn: false, framesPerTick: 2n, caption: "every base tick is a frame top: 2 frames in one base tick" });
     const fine = edited("library_deployment", (d) => {
       d.deployment.dt_frame = { num: 1, den: 200 };
       d.deployment.h_max = { num: 1, den: 200 };
@@ -464,6 +507,12 @@ describe("the pane's frames table and the chain line (answer 10)", () => {
     expect(framesTable(timingDep, "fast")).toBeUndefined();
     expect(scopeFramesTable(timingDep, "")).toBeUndefined();
     expect(scopeFramesTable(timingDep, "staggered")).toBeUndefined();
+  });
+  it("gives a rate scope no table in a model with no discrete primitive: continuous_deployment's and anchored_continuous_deployment's craft", () => {
+    for (const m of [cont, anchoredCont]) {
+      expect(m.structure!.scopes.map((x) => x.path)).toEqual(["craft"]);
+      expect(scopeFramesTable(m, "craft")).toBeUndefined();
+    }
   });
 });
 

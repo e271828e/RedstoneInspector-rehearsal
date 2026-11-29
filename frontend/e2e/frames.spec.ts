@@ -3,7 +3,7 @@
 // period and phase columns and no sentence, a build's without the base grid row; the scope row derived against the
 // nearest enclosing rate scope, the root's in base ticks, none for a component with its own anchor, whose name is
 // titled with the declaring key and scope; the chain line under it, none on an empty chain; a keyed assembly's the same
-// section with no chain line, as the open level and as a block; the heading's title, the word alone; the narrowest
+// section with no chain line, as the open level and as a block, none in a model with no discrete primitive; the heading's title, the word alone; the narrowest
 // pane with no sideways scroll. Figures from increment 10's oracle (`oracle/<fixture>.txt`, "frames tables").
 import { test, type Page } from "@playwright/test";
 import { drop, expect, openPath, openSection, readyLevel, section, shot } from "./fixtures";
@@ -153,6 +153,39 @@ test("timing_deployment's keyed assemblies: fast/outer's TIMING selected as a bl
   expect((await frames(timing(page))).map((r) => r[0])).toEqual(["anchor", "base grid", "seconds"]);
   await expect(timing(page).locator('tr[data-frame="anchor"] .name')).toHaveAttribute("title", "fast at the root");
 });
+
+for (const [name, key] of [["continuous_deployment", "Relative(2, 1)"], ["anchored_continuous_deployment", "Absolute(1//50, 0//1)"]]) {
+  test(`${name}: no node's pane has TIMING, the root's with the key ${key} in its sample_times parameter, craft's as a block and as the open level, plant's, gear's and stop's; selecting each and opening the timing tab logs no error`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    // the hosted copy's socket to `/ws` fails against `vite preview` and the browser logs that, no error of the page's
+    page.on("console", (m) => { if (m.type() === "error" && !m.text().includes("/ws")) errors.push(m.text()); });
+    await drop(page, name);
+    await expect(pane(page)).toHaveAttribute("data-kind", "level");
+    await expect(timing(page)).toHaveCount(0);
+    await openSection(page, "parameters");
+    const param = pane(page).locator(".parameters tr").filter({ has: page.locator("td.param-name", { hasText: /^sample_times\.craft$/ }) });
+    await expect(param.locator("td.param-value")).toHaveText(key);
+    await expect(param).toBeVisible();
+    await shot(page, name, "", "frames-root-key");
+    await selectBlock(page, "craft");
+    await expect(pane(page)).toHaveAttribute("data-kind", "assembly");
+    await expect(pane(page).locator("details.section").first()).toBeVisible();
+    await expect(timing(page)).toHaveCount(0);
+    await shot(page, name, "", "frames-craft");
+    await openPathFrom(page, "craft");
+    await expect(pane(page)).toHaveAttribute("data-kind", "level");
+    await expect(timing(page)).toHaveCount(0);
+    for (const id of ["craft/plant", "craft/gear", "craft/stop"]) {
+      await selectBlock(page, id);
+      await expect(pane(page).locator("details.section").first()).toBeVisible();
+      await expect(timing(page), id).toHaveCount(0);
+    }
+    await page.locator('section.drawer button.tab[data-tab="timing"]').click();
+    await expect(page.locator("section.drawer .tab-body p.empty")).toHaveText(["No discrete primitives."]);
+    expect(errors).toEqual([]);
+  });
+}
 
 test("the narrowest pane, 240 px: staggered, fast/outer and library's d_pid with a build's seconds, every section open and every one collapsed, fit without a sideways scroll", async ({ page }) => {
   for (const [name, level, id] of [

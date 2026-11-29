@@ -10,17 +10,57 @@ makes. `roadmap.md` holds the staging and each landed increment's facts.
 In working order, the first one next. Increments 1 to 10, 8b and 10b, the
 keyboard by family and the look pass have landed (`roadmap.md`).
 
+- **The third pin bump, with the page's reading of a deployment with no
+  base tick.** Ruled on 2026-11-29 (`deployment_overlay.md` answers 9, 10
+  and 16): where the model has no discrete primitive, the timing tab
+  shows a deployment's head list and one sentence, with no table, and a
+  keyed assembly's pane has no TIMING section. The head list omits
+  `Δt_base` where the file has none. The draft of 2026-11-28 is
+  superseded, and its scratch folder,
+  `~/.julia/dev/RedstoneInspector.jl-worktrees/no_base_tick_scratch/`,
+  can go. The page reads the base tick in one place, `boundOf`
+  (`frontend/src/lib/timing.ts:77`), which throws on a file without
+  `dt_base`, and `npm run check` fails once the schema makes it optional.
+  The bump takes the schema, an explicit `Δt_base` on
+  `library_deployment`, `approach_deployment`, `closed_loop_deployment`
+  and `events_deployment`, which keeps each file as it is,
+  `timing_deployment` without the retired `:derive`, and a fixture
+  `continuous_deployment`, `descent` deployed with no keyword. It amends
+  `deployment_overlay.md` answers 4 and 5 for the optional `dt_base`,
+  the help page's `Δt_base` row, and `frontend/MAP.md`'s timing and pane
+  rows. The pin is the core's `ecae8cb9`, on its GitHub master since
+  2026-11-29 with D-484 to D-486 and its four workflows green, the hash
+  sent by the core's session that day. Stage reached: built, reviewed,
+  its findings fixed and their delta checked, the user's reading of the
+  record done, and merged on the local master on 2026-11-29 as
+  `1931147` to `437fe5c`. Its record is
+  `increments/20261129_pin_ecae8cb/notes_pin_ecae8cb.md`, which supersedes
+  this bullet's account of what the bump takes. The user pushed the
+  second and third bumps on 2026-11-29, master at `b24035e`, CI green
+  there (run 46299661334, its four jobs). Left:
+  `release-mechanics` rebased onto them, and the close, the record's
+  "Owed at the close".
 - **Increment 11, the release** (`roadmap.md`). Stage reached: designed
-  on 2026-11-27, nothing built. The rulings, the order of the work and
-  what the prototype must still probe are
-  `increments/inspector_11_release/notes_inspector_11.md`. The mechanics
-  come first and need nothing, and so does a first pin bump to the
-  core's tip. The README's pictures wait for a second pin bump
-  to the core once the tutorial's increment 1b has landed there
-  (`Redstone.jl/design/pending.md`), since they show its reworked
+  on 2026-11-27, and step 1's two units launched that day with the user
+  away. The first pin bump, to the core's `318859d`, is pushed
+  (`increments/20261127_pin_318859d/notes_pin_318859d.md`). The second,
+  to `08c38aa` with the fixture `autopilot_deployment`, is reviewed and
+  on the local master, the core's workflows green at that commit, and
+  waits for the user's push
+  (`increments/20261128_pin_08c38aa/notes_pin_08c38aa.md`).
+  A third, ruled on 2026-11-28, takes the core's D-484 on how a
+  deployment binds `Δt_base` before the release, once its code is on
+  the core's master. The mechanics are built on the branch
+  `release-mechanics`, rehearsed on disk and in
+  `e271828e/RedstoneInspector-rehearsal`, and reviewed; they stay off
+  master, on one machine, until the landing push, and rebase onto each
+  bump. The rulings, the order of the work, the prototype's answers and
+  the state of the run are
+  `increments/inspector_11_release/notes_inspector_11.md`. The README's
+  pictures follow the third bump and show the core's reworked
   `autopilot`. No image of `closed_loop`'s root: its tangle is the
-  model's feedback loops (`rules.md`, ELK's pass), and with the drag gone
-  it cannot be tidied by hand.
+  model's feedback loops (`rules.md`, ELK's pass), and with the drag
+  gone it cannot be tidied by hand.
 - **After the core's first release.** The bundle's docs constant flips
   from `dev/` to `stable/` (`build_release.md` answer 7). The first pin
   bump to the registered core turns the root's `[sources]` revision into a
@@ -49,6 +89,20 @@ keyboard by family and the look pass have landed (`roadmap.md`).
 
 ## Unordered
 
+- **The tests' inline copies** (`deployment_overlay.md` answer 16). An
+  audit of 2026-11-29 checked every test that edits a committed fixture
+  in memory against answer 16's rule, and its report and probes are in
+  `increments/20261129_inline_copies/`. Most copies are sound. Two pin a
+  value no real file holds, `focus.test.ts:109` and `timing.test.ts:488`;
+  several pin cases the core never writes, without saying so; about
+  twenty leave a dependent field stale that the pinned function does not
+  read. The third pin bump took the two copies of a discrete deployment
+  with no rows. To rule first, with the user: whether "a face with no
+  producer" (`workspace.md` answer 9) stays a ruled case when no file
+  reaches it; whether each other unreachable case is dropped or labelled
+  a malformed file; and whether a copy that edits several sections may
+  stay when a probe shows it equals the writer's file. It does not gate
+  the release.
 - **A bare docstring link's joining** (`deployment_overlay.md` answer 15).
   The page joins one to its type's module, which sends 4 of `library`'s
   101 to a dead anchor. The pin bump that follows the core's export audit

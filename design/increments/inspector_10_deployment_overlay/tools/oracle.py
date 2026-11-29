@@ -181,7 +181,7 @@ def oracle(name, d):
     for n in s["nodes"]:
         if n["path"] != "": children.setdefault(parent_of(n["path"]), []).append(n["path"])
     dep = d["deployment"] if d["kind"] == "deployment" else None
-    base = fr(dep["dt_base"]) if dep else None
+    base = fr(dep["dt_base"]) if dep and "dt_base" in dep else None
     frame = fr(dep["dt_frame"]) if dep else None
     sch = dep["schedule"] if dep else None
     counts = [(1, 0)] + [(a["D"], a["phi"]) for a in sch["anchors"]] if dep else None
@@ -193,7 +193,7 @@ def oracle(name, d):
         steps = f"{lower} to {max(lower, floor(frame / hmin))}, as proposed" if dep["algorithm"]["proposes"] else f"{lower}"
         split = [r["path"] for r in sch["rows"] if (r["D"] * base / frame).denominator != 1 or (r["phi"] * base / frame).denominator != 1]
         w("head:")
-        w(f"  Δt_frame {secs(frame)}; Δt_base {secs(base)}; h_max {secs(hmax)}" + (f"; h_min {secs(hmin)}" if hmin else "")
+        w(f"  Δt_frame {secs(frame)}; " + (f"Δt_base {secs(base)}; " if base else "") + f"h_max {secs(hmax)}" + (f"; h_min {secs(hmin)}" if hmin else "")
           + f"; algorithm {dep['algorithm']['text']}; attempt_budget {dep['attempt_budget']}")
         label = "steps per unsplit frame" if split else "steps per frame"
         w(f"  {label}: {steps}" + (f"; rows that split frames: {', '.join(split)}" if split else ""))
@@ -215,7 +215,7 @@ def oracle(name, d):
         else:
             line = f"coarsest admissible Δt_base: {secs(adm)}"
         w(f"  line: {line}")
-    w(f"  A₀ (base) | Δt {secs(base) if dep else 'Δt_base'} | τ 0" + (" | D₀ 1 | Φ₀ 0" if dep else "") + " | declared in —")
+    w(f"  A₀ (base) | Δt {secs(base) if base else 'Δt_base'} | τ 0" + (" | D₀ 1 | Φ₀ 0" if dep else "") + " | declared in —")
     for k, a in enumerate(s["anchors"], 1):
         dt, tau = fr(a["dt"]), fr(a["tau"])
         cells = f"{anchor_label(s, k)} | Δt {secs(dt)} ×{period_factor[k]} | τ {secs(tau)}" + (f" ×{offset_factor[k]}" if k in offset_factor else "")
@@ -257,13 +257,14 @@ def oracle(name, d):
         if dep:
             Dk, Pk = counts[k]
             check(D == Da * Dk and phi == Pk + Pa * Dk and 0 <= phi < D, f"{name}: D₀(i) = Dₐ(i)·D₀(a), Φ₀(i) = Φ₀(a) + Φₐ(i)·D₀(a), 0 ≤ Φ₀ < D₀")
-            return row + f" | D₀ {D} | Φ₀ {phi} | Δt {secs(D * base)} | τ {secs(phi * base)}"
+            return row + f" | D₀ {D} | Φ₀ {phi} | " + (f"Δt {secs(D * base)} | τ {secs(phi * base)}" if base else "Δt — | τ —")
         if k == 0: return row + f" | Δt {base_mult(Da)} | τ {base_mult(Pa)}"
         a = s["anchors"][k - 1]
         return row + f" | Δt {secs(Da * fr(a['dt']))} | τ {secs(fr(a['tau']) + Pa * fr(a['dt']))}"
-    # the core's own column heads, the page's (D-478); the rate scopes' table stands only where some scope is keyed
-    if dep:
-        for heads in ["anchor Δt τ D₀ Φ₀", "path anchor Dₐ Φₐ D₀ Φ₀ Δt τ"] + (["path key anchor Dₐ Φₐ D₀ Φ₀ Δt τ"] if s["scopes"] else []):
+    # the core's own column heads, the page's (D-478); the rate scopes' table stands only where some scope is keyed,
+    # the components' only where the schedule has rows, and show(::Deployment) prints no table for an empty schedule
+    if dep and (sch["rows"] or sch["scopes"]):
+        for heads in ["anchor Δt τ D₀ Φ₀"] + (["path anchor Dₐ Φₐ D₀ Φ₀ Δt τ"] if sch["rows"] else []) + (["path key anchor Dₐ Φₐ D₀ Φ₀ Δt τ"] if s["scopes"] else []):
             check_show(shown, squash(heads) in shown_lines, f"{name}: show(::Deployment) heads a table {heads}")
     elif s["anchors"] or s["scopes"]:
         check_show(shown, squash("anchor Δt τ scope key") in shown_lines, f"{name}: show(::Structure) heads the anchors {'anchor Δt τ scope key'}")
@@ -369,7 +370,7 @@ def oracle(name, d):
             check_show(shown, any(x.endswith(squash(chain)) and x.startswith(squash(n["path"] or "root")) for x in shown_lines), f"{name}: {n['path']}'s chain is show's")
         else:
             w("    chain: none")
-    for x in s["scopes"]:
+    for x in s["scopes"] if discrete else []:  # no rate scope's table where nothing is discrete (answer 10)
         w(f"  scope {x['path']} ({x['key']})")
         for y in frames_table(x["path"], x["timing"], srows.get((x["path"], x["key"]))): w(f"    {y}")
 
@@ -465,12 +466,22 @@ def main():
     H = lcm(*[x["D"] for x in r["schedule"]["rows"]])
     check(len(r["schedule"]["rows"]) == 3 and len(r["schedule"]["scopes"]) == 3 and H == 40 and fr(r["dt_frame"]) / fr(r["dt_base"]) == 2, "a16 rates_deployment: 3 rows, 3 scopes, hyperperiod 40, frame of two base ticks")
     a = fixtures["approach_deployment"]["deployment"]; s = st("approach_deployment")
-    check(len(a["schedule"]["rows"]) == 11 and len(s["anchors"]) == 11, "a16 approach_deployment: 11 rows on 11 anchors")
+    check(len(a["schedule"]["rows"]) == 17 and not s["anchors"] and len(s["scopes"]) == 3 and sorted({r["D"] for r in a["schedule"]["rows"]}) == [1, 4, 20], "a16 approach_deployment: 17 rows on the base grid alone, three periods, three scopes")
     ev = [(e["path"], [x["name"] for x in e["events"]]) for e in a["build"]["events"]["components"] if e["events"]]
     check(ev == [("vehicle/gear", ["touchdown"])] or [x[1] for x in ev] == [["touchdown"]], f"a16 approach_deployment: one event, {ev}")
+    p = fixtures["autopilot_deployment"]["deployment"]; s = st("autopilot_deployment")
+    cascade = {(n["timing"]["anchor"], n["timing"]["D"], n["timing"]["phi"]) for n in s["nodes"] if n["path"].startswith("cascade/") and n.get("tier") == "discrete"}
+    check(len(p["schedule"]["rows"]) == 14 and not s["anchors"] and len(s["scopes"]) == 3 and sorted({r["D"] for r in p["schedule"]["rows"]}) == [1, 4, 20] and len(cascade) == 3 and fr(p["dt_frame"]) / fr(p["dt_base"]) == Fraction(1, 2), "a16 autopilot_deployment: 14 rows on three periods, three scopes, three rates at cascade, two frames in one base tick")
     t = fixtures["timing_deployment"]["deployment"]; s = st("timing_deployment")
     check(t["schedule"]["anchors"] == [{"D": 30, "phi": 1}, {"D": 6, "phi": 0}] and fr(t["dt_frame"]) / fr(t["dt_base"]) == 3, "a16 timing_deployment: an anchor with Φ₀ = 1, a frame of three base ticks")
-    check([w["kind"] for w in t["warnings"]] == ["GridUtilization"] and t["warnings"][0]["path"] == "" and len(t["warnings"][0]["message"].split("\n")) == 10, "a16 timing_deployment: one GridUtilization at the root, ten lines")
+    check(t["warnings"] == [], "a16 timing_deployment: no warning of its own (the core's D-485)")
+    c = fixtures["continuous_deployment"]["deployment"]; cs = st("continuous_deployment")
+    check("dt_base" not in c and c["schedule"] == {"anchors": [], "rows": [], "scopes": [{"path": "craft", "key": "craft", "D": 2, "phi": 1}]} and not cs["anchors"]
+          and not any(n.get("tier") == "discrete" for n in cs["nodes"]), "a16 continuous_deployment: descent keyed as craft at Relative(2, 1), no dt_base, no schedule row, one scope row (the core's D-484)")
+    c = fixtures["anchored_continuous_deployment"]["deployment"]; cs = st("anchored_continuous_deployment")
+    check(fr(c["dt_base"]) == Fraction(1, 50) and c["schedule"] == {"anchors": [{"D": 1, "phi": 0}], "rows": [], "scopes": [{"path": "craft", "key": "craft", "D": 1, "phi": 0}]}
+          and fr(cs["grid"]["admissible"]) == Fraction(1, 50) and not any(n.get("tier") == "discrete" for n in cs["nodes"]),
+          "a16 anchored_continuous_deployment: descent keyed as craft at Absolute(1//50), a derived base tick of 1/50, one anchor, the grid report, no schedule row")
     check(any("alternatives" in e and e["factor"] == 6 and [fr(x) for x in e["alternatives"]] == [0, Fraction(1, 50)] for e in s["grid"]["pool"]), "a16 timing: an offset of factor 6 with alternatives 0 and 1/50")
     pins = {x["name"]: [byp2["tier"] for byp2 in [next(n for n in s["nodes"] if n["path"] == e["path"]) for e in x["pinned_by"]]] for x in s["root_inputs"]}
     check(pins == {"u": ["discrete"] * 5, "ref": ["continuous"]}, f"a16 timing: u by tier through five, ref by declaration through one: {pins}")

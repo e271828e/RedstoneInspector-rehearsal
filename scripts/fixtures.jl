@@ -22,7 +22,7 @@ end
 
 using Redstone, RedstoneExamples, RedstoneInspector
 import Redstone: Simulation, Deployment, DiagnosticError, build, trim!, linearize, set
-import RedstoneExamples: aircraft, level_flight, longitudinal_taps, lqr_gains, closed_loop, approach
+import RedstoneExamples: aircraft, level_flight, longitudinal_taps, lqr_gains, closed_loop, approach, autopilot
 import RedstoneInspector: write_descriptor
 include("synthetic.jl")
 
@@ -59,6 +59,9 @@ descent() = Redstone.Group((; plant = RedstoneExamples.Longitudinal(), gear = Re
                               stop = Redstone.Library.StopRequest(reason = "touchdown"));
                            input_wires = ("δe" => "plant/δe", "δt" => "plant/δt"),
                            local_wires = ("plant/h" => "gear/h", "gear/contact" => "stop/u"))
+# `descent` as the child `craft` of a group keying it in `sample_times`: a rate scope over continuous parts.
+keyed_descent(sample_time) = Redstone.Group((; craft = descent()); input_wires = ("δe" => "craft/δe", "δt" => "craft/δt"),
+                                            sample_times = (craft = sample_time,))
 
 mkpath(FIXTURE_DIR)
 mkpath(SCHEMA_DIR)
@@ -71,19 +74,26 @@ closed = closed_loop(report.solution, gains)
 write_fixture("aircraft", aircraft(); name = nothing)
 write_fixture("descent", descent())
 write_fixture("closed_loop", closed)
-write_fixture("closed_loop_deployment", Deployment(build(closed); Δt_frame = 1//100))
+write_fixture("closed_loop_deployment", Deployment(build(closed); Δt_frame = 1//100, Δt_base = 1//100))
 
 for base_name in ("large", "containers", "primitive", "kinds", "rates", "library", "warning", "timing")
     write_fixture(base_name, getfield(Synthetic, Symbol(base_name))())
 end
 # deployment_overlay.md answer 16: each deployment shows what no other does.
-write_fixture("timing_deployment", Deployment(build(Synthetic.timing()); Δt_frame = 1//100, Δt_base = :derive))
-write_fixture("library_deployment", Deployment(build(Synthetic.library()); Δt_frame = 1//100))
+write_fixture("timing_deployment", Deployment(build(Synthetic.timing()); Δt_frame = 1//100))
+write_fixture("library_deployment", Deployment(build(Synthetic.library()); Δt_frame = 1//100, Δt_base = 1//100))
 write_fixture("rates_deployment", Deployment(build(Synthetic.rates()); Δt_frame = 1//100, Δt_base = 1//200))
-write_fixture("approach_deployment", Deployment(build(approach(report.solution)); Δt_frame = 1//200))
+write_fixture("approach_deployment", Deployment(build(approach(report.solution)); Δt_frame = 1//200, Δt_base = 1//200))
 # Increment 10b's notes, C1: the events' cases, the event parameters set off their defaults.
-write_fixture("events_deployment", Deployment(build(Synthetic.events()); Δt_frame = 1//100, firing_budget = 2,
-                                              localization_tol = 2.5e-5, localization_budget = 16))
+write_fixture("events_deployment", Deployment(build(Synthetic.events()); Δt_frame = 1//100, Δt_base = 1//100,
+                                              firing_budget = 2, localization_tol = 2.5e-5, localization_budget = 16))
+# Increment 11's notes, C4: chapter 5's loop states no seconds, so the deployment gives the tick, the
+# tutorial's `loop_deployment` (the core's examples/test/test_longitudinal.jl).
+write_fixture("autopilot_deployment", Deployment(build(autopilot(report.solution)); Δt_frame = 1//400, Δt_base = 1//200))
+# The core's D-484: nothing discrete and no keyword, so no base tick, the relative key a scope row.
+write_fixture("continuous_deployment", Deployment(build(keyed_descent(Redstone.Relative(2, 1))); Δt_frame = 1//100))
+# An absolute key over continuous parts: an anchor and a derived base tick, still nothing discrete.
+write_fixture("anchored_continuous_deployment", Deployment(build(keyed_descent(Redstone.Absolute(1//50))); Δt_frame = 1//100))
 for base_name in ("failure_cycle", "failure_structure", "failure_nested", "failure_dead", "failure_probe")
     write_failure_fixture(base_name, getfield(Synthetic, Symbol(base_name))())
 end
